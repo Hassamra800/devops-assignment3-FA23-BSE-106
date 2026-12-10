@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student Notes</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #666; margin-top: 0; }
+    form.add { display: grid; gap: 8px; margin: 24px 0; }
+    input, textarea { padding: 8px; font: inherit; }
+    button { padding: 8px 14px; cursor: pointer; }
+    .note { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+    .note h3 { margin: 0 0 6px; }
+    .note small { color: #888; }
+  </style>
+</head>
+<body>
+  <h1 id="heading">Student Notes</h1>
+  <p class="sub">Muhammad Hassam Raza (FA23-BSE-106) | Flask + MySQL | Assignment 3</p>
+
+  <form class="add" method="post" action="/add">
+    <input id="title" name="title" placeholder="Title" maxlength="100" required>
+    <textarea id="body" name="body" placeholder="Write a note" rows="3" required></textarea>
+    <button id="add-btn" type="submit">Add Note</button>
+  </form>
+
+  <div id="notes">
+    {% for n in notes %}
+    <div class="note" data-id="{{ n.id }}">
+      <h3 class="note-title">{{ n.title }}</h3>
+      <p class="note-body">{{ n.body }}</p>
+      <small>{{ n.created_at }}</small>
+      <form method="post" action="/delete/{{ n.id }}" style="display:inline">
+        <button class="delete-btn" type="submit">Delete</button>
+      </form>
+    </div>
+    {% else %}
+    <p id="empty">No notes yet.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
