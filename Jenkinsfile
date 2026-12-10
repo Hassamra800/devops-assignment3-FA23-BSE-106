@@ -26,7 +26,8 @@ pipeline {
 
         stage('Lint') {
             steps {
-                sh 'mkdir -p reports'
+                // flake8 --output-file appends, so start each build with a fresh report
+                sh 'mkdir -p reports && rm -f reports/flake8.txt'
                 script {
                     docker.image('python:3.12-slim').inside {
                         sh '''
