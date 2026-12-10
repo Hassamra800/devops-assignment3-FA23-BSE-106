@@ -104,12 +104,16 @@ pipeline {
         stage('Selenium Tests') {
             steps {
                 script {
-                    def testImg = docker.build(env.TEST_IMG, 'tests')
-                    sh 'rm -rf reports/selenium && mkdir -p reports/selenium && chmod 777 reports/selenium'
-                    testImg.inside("--network ${env.NET} -v ${env.WORKSPACE}/reports/selenium:/reports -e APP_URL=http://${env.APP_NAME}:5000") {
-                        sh 'cd /tests && pytest -v test_notes.py --junitxml=/reports/report.xml'
-                    }
+                    docker.build(env.TEST_IMG, 'tests')
                 }
+                // The test container joins the app's network and reaches it by container name.
+                // Its CMD runs pytest and writes the JUnit XML report to /reports/report.xml.
+                sh '''
+                    rm -rf reports/selenium && mkdir -p reports/selenium
+                    docker run --rm --network $NET -u $(id -u):$(id -g) -e HOME=/tmp \
+                        -e APP_URL=http://$APP_NAME:5000 \
+                        -v $WORKSPACE/reports/selenium:/reports $TEST_IMG
+                '''
             }
             post {
                 always {
