@@ -1,6 +1,5 @@
 """Student Notes: a small Flask web app that stores notes in a MySQL database."""
 import os
-import sys
 import time
 
 import pymysql
