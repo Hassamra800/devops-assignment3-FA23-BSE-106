@@ -7,6 +7,8 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 APP_URL = os.environ.get("APP_URL", "http://localhost:5000")
 
@@ -47,9 +49,11 @@ def test_delete_note(driver):
     driver.find_element(By.ID, "title").send_keys(title)
     driver.find_element(By.ID, "body").send_keys("This note will be deleted")
     driver.find_element(By.ID, "add-btn").click()
-    note = [n for n in driver.find_elements(By.CLASS_NAME, "note")
-            if n.find_element(By.CLASS_NAME, "note-title").text == title][0]
+    xpath = f"//div[@class='note'][h3[@class='note-title' and text()='{title}']]"
+    note = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.XPATH, xpath)))
     note.find_element(By.CLASS_NAME, "delete-btn").click()
+    WebDriverWait(driver, 10).until(EC.staleness_of(note))  # wait for the page to reload
+    driver.get(APP_URL)
     titles = [e.text for e in driver.find_elements(By.CLASS_NAME, "note-title")]
     assert title not in titles
 

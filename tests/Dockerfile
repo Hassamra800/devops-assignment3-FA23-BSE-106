@@ -5,4 +5,4 @@ RUN apt-get update \
 RUN pip install --no-cache-dir selenium==4.38.0 pytest==8.4.2
 WORKDIR /tests
 COPY test_notes.py .
-CMD ["sh", "-c", "pytest -v test_notes.py --junitxml=/reports/report.xml"]
+CMD ["sh", "-c", "pytest -v -p no:cacheprovider test_notes.py --junitxml=/reports/report.xml"]
